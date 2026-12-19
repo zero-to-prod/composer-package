@@ -5,6 +5,11 @@ RUN apk add --no-cache \
     unzip \
     $PHPIZE_DEPS
 
+RUN apk add --no-cache --virtual .mbstring-build-deps $PHPIZE_DEPS oniguruma-dev \
+  && docker-php-ext-install mbstring \
+  && apk add --no-cache oniguruma \
+  && apk del .mbstring-build-deps
+
 RUN git config --global --add safe.directory /app
 
 WORKDIR /app
@@ -27,6 +32,11 @@ RUN apk add --no-cache --virtual .build-deps \
   && rm -rf /tmp/* /var/cache/apk/*
 
 FROM php:8.6-alpine AS base
+
+RUN apk add --no-cache --virtual .mbstring-build-deps $PHPIZE_DEPS oniguruma-dev \
+  && docker-php-ext-install mbstring \
+  && apk add --no-cache oniguruma \
+  && apk del .mbstring-build-deps
 
 WORKDIR /app
 
